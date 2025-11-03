@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Trash Detection</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI Trash Detection</h1>
+            <p class="subtitle">Robotic Waste Collection System</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Camera Section -->
+            <div class="card">
+                <h2>Camera</h2>
+                <div class="video-container">
+                    <video id="video" autoplay playsinline></video>
+                    <canvas id="canvas"></canvas>
+                    <div id="overlay" class="overlay"></div>
+                </div>
+                <div class="controls">
+                    <button id="startBtn" class="btn">Start Camera</button>
+                    <button id="captureBtn" class="btn" disabled>Detect</button>
+                    <button id="stopBtn" class="btn" disabled>Stop</button>
+                </div>
+                <div id="status" class="status">Ready</div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="card">
+                <h2>Detections</h2>
+                <div id="results" class="results-container">
+                    <p class="empty-state">No detections yet</p>
+                </div>
+            </div>
+
+            <!-- API Section -->
+            <div class="card full-width">
+                <h2>API Endpoints for mclab.ai</h2>
+                <p class="api-description">Use these data URLs in your robot's HTTP conditions</p>
+                
+                <div class="api-block">
+                    <h3>Latest Detection</h3>
+                    <div class="endpoint">
+                        <code id="latestUrl">Start detection to generate URL</code>
+                    </div>
+                    <p class="endpoint-desc">Returns most recent trash detection</p>
+                </div>
+
+                <div class="api-block">
+                    <h3>All Detections</h3>
+                    <div class="endpoint">
+                        <code id="allUrl">Start detection to generate URL</code>
+                    </div>
+                    <p class="endpoint-desc">Returns array of all detected items</p>
+                </div>
+
+                <div class="api-block">
+                    <h3>Response Format</h3>
+                    <pre class="code-block">{
+  "timestamp": 1234567890,
+  "detections": [
+    {
+      "class": "plastic",
+      "confidence": 0.95,
+      "distance_cm": 45.2,
+      "x": 320,
+      "y": 240,
+      "width": 100,
+      "height": 150,
+      "center_x": 370,
+      "center_y": 315
+    }
+  ],
+  "count": 1
+}</pre>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Property</th>
+                            <th>Description</th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>class</td>
+                            <td>Type of waste detected</td>
+                            <td>string</td>
+                        </tr>
+                        <tr>
+                            <td>confidence</td>
+                            <td>Detection confidence (0.0 to 1.0)</td>
+                            <td>float</td>
+                        </tr>
+                        <tr>
+                            <td>distance_cm</td>
+                            <td>Estimated distance in centimeters</td>
+                            <td>float</td>
+                        </tr>
+                        <tr>
+                            <td>x, y</td>
+                            <td>Top-left corner coordinates</td>
+                            <td>integer</td>
+                        </tr>
+                        <tr>
+                            <td>width, height</td>
+                            <td>Bounding box dimensions</td>
+                            <td>integer</td>
+                        </tr>
+                        <tr>
+                            <td>center_x, center_y</td>
+                            <td>Center point for targeting</td>
+                            <td>integer</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

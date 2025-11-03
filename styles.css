@@ -1,0 +1,296 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    background: #000;
+    color: #fff;
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #333;
+}
+
+h1 {
+    font-size: 2em;
+    font-weight: 300;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #999;
+    font-size: 0.9em;
+    font-weight: 300;
+    letter-spacing: 1px;
+}
+
+.main-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.card {
+    background: #111;
+    border: 1px solid #333;
+    padding: 30px;
+}
+
+.card.full-width {
+    grid-column: 1 / -1;
+}
+
+h2 {
+    font-size: 1.2em;
+    font-weight: 400;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+h3 {
+    font-size: 1em;
+    font-weight: 400;
+    margin-bottom: 10px;
+    color: #ccc;
+}
+
+.video-container {
+    position: relative;
+    background: #000;
+    margin-bottom: 20px;
+}
+
+#video {
+    width: 100%;
+    display: block;
+    border: 1px solid #333;
+}
+
+#canvas {
+    display: none;
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.bbox {
+    position: absolute;
+    border: 2px solid #fff;
+}
+
+.bbox-label {
+    position: absolute;
+    background: #fff;
+    color: #000;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    top: -25px;
+    left: 0;
+    white-space: nowrap;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.btn {
+    flex: 1;
+    padding: 12px 20px;
+    background: #fff;
+    color: #000;
+    border: none;
+    font-size: 0.9em;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+}
+
+.btn:hover:not(:disabled) {
+    background: #ddd;
+}
+
+.btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.status {
+    padding: 12px;
+    text-align: center;
+    border: 1px solid #333;
+    font-size: 0.9em;
+    color: #999;
+}
+
+.results-container {
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.empty-state {
+    text-align: center;
+    color: #666;
+    padding: 40px 20px;
+}
+
+.detection-item {
+    background: #0a0a0a;
+    border: 1px solid #222;
+    padding: 15px;
+    margin-bottom: 10px;
+}
+
+.detection-item h4 {
+    font-size: 0.9em;
+    font-weight: 400;
+    margin-bottom: 10px;
+    color: #ccc;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.detection-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid #1a1a1a;
+    font-size: 0.9em;
+}
+
+.detection-row:last-child {
+    border-bottom: none;
+}
+
+.detection-label {
+    color: #999;
+}
+
+.detection-value {
+    color: #fff;
+    font-weight: 500;
+}
+
+.api-description {
+    color: #999;
+    margin-bottom: 20px;
+    font-size: 0.9em;
+}
+
+.api-block {
+    margin-bottom: 25px;
+}
+
+.endpoint {
+    background: #0a0a0a;
+    border: 1px solid #222;
+    padding: 15px;
+    margin: 10px 0;
+    overflow-x: auto;
+}
+
+.endpoint code {
+    color: #fff;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85em;
+    word-break: break-all;
+}
+
+.endpoint-desc {
+    color: #666;
+    font-size: 0.85em;
+    margin-top: 8px;
+}
+
+.code-block {
+    background: #0a0a0a;
+    border: 1px solid #222;
+    padding: 15px;
+    overflow-x: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85em;
+    color: #ccc;
+    line-height: 1.5;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #222;
+    font-size: 0.9em;
+}
+
+.data-table th {
+    background: #0a0a0a;
+    font-weight: 500;
+    color: #ccc;
+}
+
+.data-table td {
+    color: #999;
+}
+
+.data-table tbody tr:hover {
+    background: #0a0a0a;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0a0a0a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #333;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #444;
+}
+
+@media (max-width: 968px) {
+    .main-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .controls {
+        flex-direction: column;
+    }
+    
+    h1 {
+        font-size: 1.5em;
+    }
+}
