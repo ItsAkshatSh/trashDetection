@@ -52,9 +52,16 @@ function setStatus(message) {
     status.textContent = message;
 }
 
-// Start camera
+// Start camera and continuous detection
 async function startCamera() {
     try {
+        // First check if we have permission
+        const permission = await navigator.permissions.query({ name: 'camera' });
+        if (permission.state === 'denied') {
+            setStatus('Camera access denied. Please allow camera access and try again.');
+            return;
+        }
+
         stream = await navigator.mediaDevices.getUserMedia({
             video: {
                 facingMode: 'environment',
@@ -70,12 +77,15 @@ async function startCamera() {
             canvas.height = video.videoHeight;
             overlay.style.width = video.offsetWidth + 'px';
             overlay.style.height = video.offsetHeight + 'px';
+            
+            // Start continuous detection once camera is ready
+            startContinuousDetection();
         };
 
         startBtn.disabled = true;
-        captureBtn.disabled = false;
+        captureBtn.style.display = 'none'; // Hide the detect button since detection is automatic
         stopBtn.disabled = false;
-        setStatus('Camera active');
+        setStatus('Camera active - Detection running');
     } catch (error) {
         setStatus('Camera access denied');
         console.error('Camera error:', error);
@@ -213,12 +223,95 @@ function handleResize() {
     }
 }
 
+// Continuous detection functionality
+let isDetecting = false;
+let detectionInterval = null;
+
+async function startContinuousDetection() {
+    if (isDetecting) return;
+    isDetecting = true;
+
+    async function detect() {
+        if (!isDetecting) return;
+
+        // Capture frame from video
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageData = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+
+        try {
+            const response = await fetch(`${API_URL}?api_key=${API_KEY}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: imageData
+            });
+
+            const data = await response.json();
+
+            if (data.predictions && data.predictions.length > 0) {
+                const detections = data.predictions.map(pred => ({
+                    class: pred.class,
+                    confidence: pred.confidence,
+                    x: Math.round(pred.x - pred.width / 2),
+                    y: Math.round(pred.y - pred.height / 2),
+                    width: Math.round(pred.width),
+                    height: Math.round(pred.height),
+                    center_x: Math.round(pred.x),
+                    center_y: Math.round(pred.y),
+                    distance_cm: parseFloat(estimateDistance(pred.width, pred.height).toFixed(1))
+                }));
+
+                detectionData.latest = {
+                    timestamp: Date.now(),
+                    detections: detections,
+                    count: detections.length
+                };
+                detectionData.all = [...detectionData.all, ...detections];
+
+                displayResults(detections);
+                drawBoundingBoxes(detections);
+                generateDataUrls();
+                setStatus(`Detected ${detections.length} item(s)`);
+            } else {
+                setStatus('No trash detected - Monitoring...');
+                results.innerHTML = '<p class="empty-state">No trash detected</p>';
+                overlay.innerHTML = '';
+            }
+        } catch (error) {
+            console.error('Detection error:', error);
+            setStatus('Detection error - Retrying...');
+        }
+
+        // Schedule next detection if still running
+        if (isDetecting) {
+            setTimeout(detect, 1000); // Run detection every second
+        }
+    }
+
+    // Start the detection loop
+    detect();
+}
+
+// Modified stop camera function to handle continuous detection
+function stopCamera() {
+    isDetecting = false;
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        video.srcObject = null;
+    }
+    
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    overlay.innerHTML = '';
+    setStatus('Camera stopped');
+}
+
 // Event Listeners
 startBtn.addEventListener('click', startCamera);
 stopBtn.addEventListener('click', stopCamera);
-captureBtn.addEventListener('click', captureAndDetect);
 window.addEventListener('resize', handleResize);
 
 // Initialize
-setStatus('Ready');
+setStatus('Click "Start Camera" to begin detection');
 generateDataUrls();
