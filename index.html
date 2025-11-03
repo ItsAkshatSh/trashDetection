@@ -14,7 +14,6 @@
         </header>
 
         <div class="main-grid">
-            <!-- Camera Section -->
             <div class="card">
                 <h2>Camera</h2>
                 <div class="video-container">
@@ -30,7 +29,6 @@
                 <div id="status" class="status">Ready</div>
             </div>
 
-            <!-- Results Section -->
             <div class="card">
                 <h2>Detections</h2>
                 <div id="results" class="results-container">
@@ -38,25 +36,16 @@
                 </div>
             </div>
 
-            <!-- API Section -->
             <div class="card full-width">
-                <h2>API Endpoints for mclab.ai</h2>
-                <p class="api-description">Use these data URLs in your robot's HTTP conditions</p>
+                <h2>API Endpoints</h2>
+                <p class="api-description"></p>
                 
                 <div class="api-block">
-                    <h3>Latest Detection</h3>
+                    <h3>Current Detection</h3>
                     <div class="endpoint">
                         <code id="latestUrl">Start detection to generate URL</code>
                     </div>
-                    <p class="endpoint-desc">Returns most recent trash detection</p>
-                </div>
-
-                <div class="api-block">
-                    <h3>All Detections</h3>
-                    <div class="endpoint">
-                        <code id="allUrl">Start detection to generate URL</code>
-                    </div>
-                    <p class="endpoint-desc">Returns array of all detected items</p>
+                    <p class="endpoint-desc">Returns current trash detection</p>
                 </div>
 
                 <div class="api-block">

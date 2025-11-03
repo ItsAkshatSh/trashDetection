@@ -1,4 +1,3 @@
-// DOM Elements
 const video = document.getElementById('video');
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -11,18 +10,12 @@ const overlay = document.getElementById('overlay');
 const latestUrlElement = document.getElementById('latestUrl');
 const allUrlElement = document.getElementById('allUrl');
 
-// API Configuration
 const API_URL = 'https://serverless.roboflow.com/waste-classification-uwqfy/1';
 const API_KEY = 'PmcpMAPeSEuwBq1dRLeq';
 
-// State
 let stream = null;
-let detectionData = {
-    latest: null,
-    all: []
-};
+let currentDetection = null;
 
-// Estimate distance based on object size
 function estimateDistance(width, height) {
     const avgSize = (width + height) / 2;
     const focalLength = 500;
@@ -30,32 +23,20 @@ function estimateDistance(width, height) {
     return (realWorldSize * focalLength) / avgSize;
 }
 
-// Generate data URLs for mclab.ai
-function generateDataUrls() {
-    if (detectionData.latest) {
-        const latestJson = JSON.stringify(detectionData.latest);
-        const latestDataUrl = 'data:application/json;base64,' + btoa(latestJson);
-        latestUrlElement.textContent = latestDataUrl;
+function generateDataUrl() {
+    if (currentDetection) {
+        const detectionJson = JSON.stringify(currentDetection);
+        const dataUrl = 'data:application/json;base64,' + btoa(detectionJson);
+        latestUrlElement.textContent = dataUrl;
     }
-
-    const allJson = JSON.stringify({
-        detections: detectionData.all,
-        count: detectionData.all.length,
-        timestamp: Date.now()
-    });
-    const allDataUrl = 'data:application/json;base64,' + btoa(allJson);
-    allUrlElement.textContent = allDataUrl;
 }
 
-// Update status message
 function setStatus(message) {
     status.textContent = message;
 }
 
-// Start camera and continuous detection
 async function startCamera() {
     try {
-        // First check if we have permission
         const permission = await navigator.permissions.query({ name: 'camera' });
         if (permission.state === 'denied') {
             setStatus('Camera access denied. Please allow camera access and try again.');
@@ -77,13 +58,11 @@ async function startCamera() {
             canvas.height = video.videoHeight;
             overlay.style.width = video.offsetWidth + 'px';
             overlay.style.height = video.offsetHeight + 'px';
-            
-            // Start continuous detection once camera is ready
             startContinuousDetection();
         };
 
         startBtn.disabled = true;
-        captureBtn.style.display = 'none'; // Hide the detect button since detection is automatic
+        captureBtn.style.display = 'none';
         stopBtn.disabled = false;
         setStatus('Camera active - Detection running');
     } catch (error) {
@@ -92,7 +71,6 @@ async function startCamera() {
     }
 }
 
-// Stop camera
 function stopCamera() {
     if (stream) {
         stream.getTracks().forEach(track => track.stop());
@@ -106,12 +84,9 @@ function stopCamera() {
     setStatus('Camera stopped');
 }
 
-// Capture and detect trash
 async function captureAndDetect() {
     captureBtn.disabled = true;
     setStatus('Detecting...');
-
-    // Capture frame from video
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     const imageData = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
 
@@ -163,7 +138,6 @@ async function captureAndDetect() {
     }
 }
 
-// Draw bounding boxes on overlay
 function drawBoundingBoxes(detections) {
     overlay.innerHTML = '';
     const scaleX = video.offsetWidth / canvas.width;
@@ -185,8 +159,6 @@ function drawBoundingBoxes(detections) {
         overlay.appendChild(box);
     });
 }
-
-// Display detection results
 function displayResults(detections) {
     results.innerHTML = detections.map((det, index) => `
         <div class="detection-item">
@@ -215,7 +187,6 @@ function displayResults(detections) {
     `).join('');
 }
 
-// Handle window resize
 function handleResize() {
     if (video.srcObject) {
         overlay.style.width = video.offsetWidth + 'px';
@@ -223,7 +194,6 @@ function handleResize() {
     }
 }
 
-// Continuous detection functionality
 let isDetecting = false;
 let detectionInterval = null;
 
@@ -233,8 +203,6 @@ async function startContinuousDetection() {
 
     async function detect() {
         if (!isDetecting) return;
-
-        // Capture frame from video
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         const imageData = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
 
@@ -262,16 +230,15 @@ async function startContinuousDetection() {
                     distance_cm: parseFloat(estimateDistance(pred.width, pred.height).toFixed(1))
                 }));
 
-                detectionData.latest = {
+                currentDetection = {
                     timestamp: Date.now(),
                     detections: detections,
                     count: detections.length
                 };
-                detectionData.all = [...detectionData.all, ...detections];
 
                 displayResults(detections);
                 drawBoundingBoxes(detections);
-                generateDataUrls();
+                generateDataUrl();
                 setStatus(`Detected ${detections.length} item(s)`);
             } else {
                 setStatus('No trash detected - Monitoring...');
@@ -283,17 +250,13 @@ async function startContinuousDetection() {
             setStatus('Detection error - Retrying...');
         }
 
-        // Schedule next detection if still running
         if (isDetecting) {
-            setTimeout(detect, 1000); // Run detection every second
+            setTimeout(detect, 1000);
         }
     }
-
-    // Start the detection loop
     detect();
 }
 
-// Modified stop camera function to handle continuous detection
 function stopCamera() {
     isDetecting = false;
     if (stream) {
@@ -307,11 +270,9 @@ function stopCamera() {
     setStatus('Camera stopped');
 }
 
-// Event Listeners
 startBtn.addEventListener('click', startCamera);
 stopBtn.addEventListener('click', stopCamera);
 window.addEventListener('resize', handleResize);
 
-// Initialize
 setStatus('Click "Start Camera" to begin detection');
-generateDataUrls();
+generateDataUrl();
